@@ -834,7 +834,14 @@ class ServicenowProvider(BaseTopologyProvider, BaseIncidentProvider):
         """
         pass
 
-    def _notify(self, table_name: str, payload: dict = {}, **kwargs: dict):
+    def _notify(
+        self,
+        table_name: str,
+        payload: dict = {},
+        ticket_id: str = None,
+        fingerprint: str = None,
+        **kwargs: dict,
+    ):
         """
         Create a ticket in ServiceNow.
         Args:
@@ -859,9 +866,7 @@ class ServicenowProvider(BaseTopologyProvider, BaseIncidentProvider):
             raise ProviderException("Table name is required")
 
         # TODO - this could be separated into a ServicenowUpdateProvider once we support
-        if "ticket_id" in kwargs:
-            ticket_id = kwargs.pop("ticket_id")
-            fingerprint = kwargs.pop("fingerprint")
+        if ticket_id:
             return self._notify_update(table_name, ticket_id, fingerprint)
 
         # In ServiceNow tables are lower case
