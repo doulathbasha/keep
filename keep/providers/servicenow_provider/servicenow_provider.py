@@ -909,7 +909,7 @@ class ServicenowProvider(BaseTopologyProvider, BaseIncidentProvider):
                 self.authentication_config.username,
                 self.authentication_config.password,
             )
-            if self._access_token
+            if not self._access_token
             else None
         )
         if self._access_token:
@@ -937,7 +937,7 @@ class ServicenowProvider(BaseTopologyProvider, BaseIncidentProvider):
             return resp
         else:
             self.logger.info("Failed to update ticket", extra={"resp": response.text})
-            resp.raise_for_status()
+            response.raise_for_status()
 
 
 if __name__ == "__main__":
