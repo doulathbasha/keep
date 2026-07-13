@@ -867,7 +867,7 @@ class ServicenowProvider(BaseTopologyProvider, BaseIncidentProvider):
 
         # TODO - this could be separated into a ServicenowUpdateProvider once we support
         if ticket_id:
-            return self._notify_update(table_name, ticket_id, fingerprint)
+            return self._notify_update(table_name, ticket_id, fingerprint, payload)
 
         # In ServiceNow tables are lower case
         table_name = table_name.lower()
@@ -901,7 +901,9 @@ class ServicenowProvider(BaseTopologyProvider, BaseIncidentProvider):
             self.logger.info(f"Failed to create ticket: {response.text}")
             response.raise_for_status()
 
-    def _notify_update(self, table_name: str, ticket_id: str, fingerprint: str):
+    def _notify_update(
+        self, table_name: str, ticket_id: str, fingerprint: str, payload: dict = None
+    ):
         url = f"{self.authentication_config.service_now_base_url}/api/now/table/{table_name}/{ticket_id}"
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
         auth = (
@@ -915,10 +917,11 @@ class ServicenowProvider(BaseTopologyProvider, BaseIncidentProvider):
         if self._access_token:
             headers["Authorization"] = f"Bearer {self._access_token}"
 
-        response = requests.get(
+        response = requests.patch(
             url,
             auth=auth,
             headers=headers,
+            data=json.dumps(payload or {}),
             verify=False,
         )
         if response.status_code == 200:
