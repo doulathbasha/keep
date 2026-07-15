@@ -1,0 +1,24 @@
+workflow:
+  id: create-servicenow-incident-from-keep-incident
+  name: create-servicenow-incident-from-keep-incident
+  description: testcreation
+  triggers:
+    - type: incident
+      events:
+        - created
+  actions:
+    - name: create-servicenow-incident
+      provider:
+        type: servicenow
+        config: "{{ providers.mysnow }}"
+        with:
+          table_name: incident
+          payload:
+            short_description: "{{ incident.name }}"
+            description: "{{ incident.services }}"
+            caller_id: Keep
+          enrich_incident:
+            - key: ticket_id
+              value: results.sys_id
+            - key: ticket_url
+              value: results.link

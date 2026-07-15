@@ -1,0 +1,29 @@
+workflow:
+  id: servicenow-ticket-sync
+  name: ServiceNow Ticket Sync
+  description: Synchronizes ServiceNow ticket statuses with Keep incidents and maintains bidirectional state tracking.
+  triggers:
+    - type: incident
+      events:
+        - updated
+  actions:
+    - name: update-ticket
+      if: "'{{ incident.ticket_id }}' != '' and '{{ incident.status }}'.lower().endswith('resolved')"
+      provider:
+        type: servicenow
+        config: "{{ providers.mysnow }}"
+        with:
+          ticket_id: "{{ incident.ticket_id }}"
+          table_name: incident
+          fingerprint: "{{ incident.id }}"
+          payload:
+            caller_id: Keep
+            incident_state: "6"
+            state: "6"
+            close_notes: "{{ incident.user_summary }}"
+            close_code: "Solved (Permanently)"
+            work_notes: "Resolved by Keep automation"
+            assigned_to: "Keep"
+          enrich_incident:
+            - key: ticket_status
+              value: results.state
